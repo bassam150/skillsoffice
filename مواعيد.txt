@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتب المهارات للخدمات - حجز موعد وإنجاز المعاملات</title>
+    <!-- Tailwind CSS للتحكم في التصميم والتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط تجول العربي من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a', /* تغيير اللون الأساسي إلى الأخضر ليعكس طابع مكاتب الخدمات العامة الرسمية */
+                            600: '#15803d',
+                            700: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            scrollbar-width: thin;
+        }
+        /* تأثيرات حركية ناعمة لتبديل الصفحات */
+        .page-transition {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800">
+
+    <!-- القائمة العلوية للهواتف والحاسوب -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- الشعار -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-brand-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-l from-brand-600 to-emerald-700 bg-clip-text text-transparent">مكتب المهارات للخدمات</span>
+                </div>
+
+                <!-- أزرار التنقل الرئيسية -->
+                <nav class="hidden md:flex space-x-reverse space-x-1 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchTab('booking-section')" id="nav-booking" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-brand-600 shadow-sm">
+                        طلب خدمة أو حجز موعد
+                    </button>
+                    <button onclick="switchTab('my-appointments-section')" id="nav-my-appointments" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        طلباتي ومواعيدي
+                    </button>
+                    <button onclick="switchTab('admin-section')" id="nav-admin" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        لوحة الإدارة
+                    </button>
+                </nav>
+
+                <!-- زر قائمة الجوال -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- القائمة المنسدلة للجوال -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2">
+            <button onclick="switchTab('booking-section'); toggleMobileMenu()" class="w-full text-right block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">طلب خدمة أو حجز موعد</button>
+            <button onclick="switchTab('my-appointments-section'); toggleMobileMenu()" class="w-full text-right block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">طلباتي ومواعيدي</button>
+            <button onclick="switchTab('admin-section'); toggleMobileMenu()" class="w-full text-right block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50">لوحة الإدارة</button>
+        </div>
+    </header>
+
+    <!-- محتوى الصفحة الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- ================= قسم حجز المواعيد (الخطوات) ================= -->
+        <section id="booking-section" class="tab-content page-transition">
+            <!-- الهيرو التعريفي -->
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <h1 class="text-3xl font-extrabold text-slate-900 sm:text-4xl mb-3">أنجز معاملاتك بكل سهولة وسرعة</h1>
+                <p class="text-slate-500 text-base">مكتب المهارات يتيح لك الاستفسار عن الخدمات الرقمية، تقديم المعاملات الميدانية، أو إرسال طلب خاص لنقوم بخدمتك فوراً.</p>
+            </div>
+
+            <!-- شريط الخطوات التفاعلي -->
+            <div class="max-w-3xl mx-auto mb-8 px-4">
+                <div class="flex items-center justify-between relative">
+                    <!-- خط تقدم الخلفية -->
+                    <div class="absolute right-0 left-0 top-1/2 -translate-y-1/2 h-1 bg-slate-200 -z-10 rounded-full"></div>
+                    <div id="progress-bar" class="absolute right-0 top-1/2 -translate-y-1/2 h-1 bg-brand-500 -z-10 rounded-full transition-all duration-300" style="width: 0%"></div>
+
+                    <!-- خطوات فردية -->
+                    <div class="step-indicator flex flex-col items-center gap-1.5" data-step="1">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold bg-brand-500 text-white ring-4 ring-brand-100 transition-all duration-300">1</div>
+                        <span class="text-xs font-semibold text-slate-800">نوع الخدمة</span>
+                    </div>
+                    <div class="step-indicator flex flex-col items-center gap-1.5" data-step="2">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold bg-slate-200 text-slate-500 transition-all duration-300">2</div>
+                        <span class="text-xs font-semibold text-slate-400">مقدم الخدمة</span>
+                    </div>
+                    <div class="step-indicator flex flex-col items-center gap-1.5" data-step="3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold bg-slate-200 text-slate-500 transition-all duration-300">3</div>
+                        <span class="text-xs font-semibold text-slate-400">توقيت المراجعة</span>
+                    </div>
+                    <div class="step-indicator flex flex-col items-center gap-1.5" data-step="4">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold bg-slate-200 text-slate-500 transition-all duration-300">4</div>
+                        <span class="text-xs font-semibold text-slate-400">تفاصيل الطلب</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نموذج الحجز المتكامل -->
+            <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+                
+                <!-- الخطوة 1: اختيار الخدمة -->
+                <div id="step-1-content" class="step-content space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 border-r-4 border-brand-500 pr-3 mb-6">الرجاء اختيار نوع الخدمة المطلوبة:</h3>
+                    <div class="grid grid-cols-1 gap-4" id="services-grid">
+                        <!-- يتم ملء الخدمات ديناميكياً بواسطة JavaScript -->
+                    </div>
+                </div>
+
+                <!-- الخطوة 2: اختيار الأخصائي -->
+                <div id="step-2-content" class="step-content hidden space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 border-r-4 border-brand-500 pr-3 mb-6">الرجاء تحديد معقب المعاملات المفضل:</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="specialists-grid">
+                        <!-- يتم ملء المختصين ديناميكياً بواسطة JavaScript -->
+                    </div>
+                </div>
+
+                <!-- الخطوة 3: اختيار التاريخ والوقت -->
+                <div id="step-3-content" class="step-content hidden space-y-6">
+                    <h3 class="text-lg font-bold text-slate-900 border-r-4 border-brand-500 pr-3">اختر موعد المراجعة أو الاتصال:</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- التقويم المصغر -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">1. حدد تاريخ الزيارة / التواصل:</label>
+                            <input type="date" id="appointment-date" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-slate-700" min="" onchange="generateTimeSlots()">
+                            <p class="text-xs text-slate-400 mt-1">ملاحظة: نعمل طوال أيام الأسبوع عدا الإجازات الرسمية.</p>
+                        </div>
+
+                        <!-- فترات الوقت المتوفرة -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">2. الأوقات المتاحة لهذا اليوم:</label>
+                            <div class="grid grid-cols-3 gap-2" id="time-slots-grid">
+                                <!-- يتم ملئها بالـ JS بناءً على اليوم المختار -->
+                            </div>
+                            <div id="no-slots-alert" class="text-center p-6 bg-slate-50 border border-dashed border-slate-200 rounded-xl hidden">
+                                <p class="text-sm text-slate-500">الرجاء اختيار تاريخ أولاً لعرض الأوقات المتاحة.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الخطوة 4: البيانات الشخصية والتأكيد -->
+                <div id="step-4-content" class="step-content hidden space-y-6">
+                    <h3 class="text-lg font-bold text-slate-900 border-r-4 border-brand-500 pr-3 mb-4">بياناتك الشخصية وتفاصيل المعاملة:</h3>
+                    
+                    <form id="booking-form" class="space-y-5" onsubmit="event.preventDefault(); submitBooking();">
+                        <!-- حقول مخفية تظهر ديناميكياً فقط عند اختيار (طلب خدمة مخصصة) -->
+                        <div id="custom-service-fields" class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-4 hidden">
+                            <div class="flex items-center gap-2 text-amber-800 font-bold text-sm mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                                تفاصيل طلب الخدمة المخصصة:
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">إسم الخدمة المطلوبة <span class="text-red-500">*</span></label>
+                                <input type="text" id="custom-service-name" placeholder="مثال: نقل كفالة، تحديث صك عقاري، رخصة بلدية..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">تفاصيل وملاحظات الخدمة <span class="text-red-500">*</span></label>
+                                <textarea id="custom-service-details" rows="3" placeholder="يرجى كتابة تفاصيل المعاملة والجهات المعنية وأي شروط مطلوبة لإتمامها..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- الحقول الأساسية لجميع الخدمات -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">الاسم الكامل <span class="text-red-500">*</span></label>
+                                <input type="text" id="user-name" required placeholder="أحمد محمد" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">رقم الهاتف للجوال <span class="text-red-500">*</span></label>
+                                <input type="tel" id="user-phone" required placeholder="05XXXXXXXX" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 text-left focus:outline-none text-sm" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">البريد الإلكتروني <span class="text-red-500">*</span></label>
+                            <input type="email" id="user-email" required placeholder="example@domain.com" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                        </div>
+
+                        <div id="general-notes-container">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">ملاحظات عامة (اختياري)</label>
+                            <textarea id="booking-notes" rows="2" placeholder="اكتب هنا أي تفاصيل إضافية تود إعلامنا بها..." class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm"></textarea>
+                        </div>
+
+                        <!-- ملخص الحجز المؤقت في الخطوة الأخيرة -->
+                        <div class="bg-brand-50/50 p-4 rounded-xl border border-brand-100 space-y-2 text-sm text-slate-700">
+                            <h4 class="font-bold text-brand-700 text-base">ملخص الطلب:</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                                <div><span class="font-semibold text-slate-500">القسم:</span> <span id="summary-service">-</span></div>
+                                <div id="summary-custom-service-wrapper" class="hidden"><span class="font-semibold text-slate-500">الخدمة المطلوبة:</span> <span id="summary-custom-service-title" class="font-bold text-slate-950">-</span></div>
+                                <div><span class="font-semibold text-slate-500">المعقب المختص:</span> <span id="summary-specialist">-</span></div>
+                                <div><span class="font-semibold text-slate-500">تاريخ المراجعة:</span> <span id="summary-time">-</span></div>
+                                <div><span class="font-semibold text-slate-500">رسوم السعي الأولية:</span> <span id="summary-price" class="font-bold text-brand-600">-</span></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- أزرار التنقل والتحكم للنموذج -->
+                <div class="flex justify-between items-center pt-6 border-t border-slate-100 mt-8">
+                    <button id="prev-step-btn" onclick="navigateStep(-1)" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors hidden">
+                        السابق
+                    </button>
+                    <div class="mr-auto flex gap-3">
+                        <button id="next-step-btn" onclick="navigateStep(1)" class="px-6 py-2.5 bg-brand-500 text-white rounded-xl text-sm font-semibold hover:bg-brand-600 transition-colors shadow-md shadow-brand-500/10">
+                            التالي
+                        </button>
+                        <button id="submit-booking-btn" onclick="submitBooking()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition-colors shadow-md shadow-emerald-600/10 hidden">
+                            تأكيد وإرسال الطلب
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= قسم حجوزاتي الشخصية ================= -->
+        <section id="my-appointments-section" class="tab-content page-transition hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">سجل طلباتك ومعاملاتك</h2>
+                        <p class="text-sm text-slate-500 mt-1">تتبع حالة المعاملات والطلبات التي قدمتها لمكتبنا فورياً.</p>
+                    </div>
+                    <span id="user-booking-count" class="bg-brand-100 text-brand-700 text-xs font-bold px-3 py-1.5 rounded-full">لا يوجد طلبات نشطة</span>
+                </div>
+
+                <!-- الحجوزات النشطة -->
+                <div id="appointments-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- سيمتلئ عبر JS -->
+                </div>
+
+                <!-- واجهة فارغة في حال لم يحجز بعد -->
+                <div id="empty-state" class="text-center py-16 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                    </div>
+                    <div class="max-w-sm mx-auto">
+                        <h3 class="text-lg font-bold text-slate-900">لا يوجد لديك أي طلبات معاملات حالية</h3>
+                        <p class="text-sm text-slate-400 mt-2">قدم طلبك أو حجزك الأول وسيقوم فريق مكتب المهارات بمباشرة الخدمة وتحديث حالتها مباشرة.</p>
+                    </div>
+                    <button onclick="switchTab('booking-section')" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-xl text-sm transition-colors shadow-lg shadow-brand-500/10">
+                        تقديم طلب جديد
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= قسم لوحة تحكم المسؤولين ================= -->
+        <section id="admin-section" class="tab-content page-transition hidden">
+            
+            <!-- 1. شاشة تسجيل الدخول المقفلة للعميل -->
+            <div id="admin-login-view" class="max-w-md mx-auto my-12 bg-white border border-slate-200 p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+                <div class="text-center">
+                    <div class="w-14 h-14 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">تسجيل دخول الإدارة</h3>
+                    <p class="text-sm text-slate-400 mt-1">هذه اللوحة مخصصة لمسؤولي وموظفي مكتب المهارات فقط.</p>
+                </div>
+
+                <form onsubmit="event.preventDefault(); handleAdminLogin();" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">اسم المستخدم</label>
+                        <input type="text" id="admin-username" required placeholder="أدخل اسم المستخدم" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm text-left" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">كلمة المرور</label>
+                        <input type="password" id="admin-password" required placeholder="••••••••" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm text-left" dir="ltr">
+                    </div>
+                    
+                    <button type="submit" class="w-full py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-xl text-sm transition-colors shadow-md shadow-brand-500/10">
+                        دخول النظام
+                    </button>
+                </form>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        <span class="font-bold text-slate-600">للاختبار والمراجعة السريعة:</span> <br>
+                        اسم المستخدم: <span class="font-mono text-slate-700 bg-slate-200/60 px-1 rounded">admin</span> | كلمة المرور: <span class="font-mono text-slate-700 bg-slate-200/60 px-1 rounded">skills2026</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. محتوى لوحة الإدارة (يظهر فقط بعد تسجيل الدخول بنجاح) -->
+            <div id="admin-dashboard-view" class="space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-2xl font-bold text-slate-900">لوحة المراقبة وإدارة المعاملات</h2>
+                            <span class="bg-brand-100 text-brand-700 text-xs px-2.5 py-1 rounded-full font-bold">جلسة مسؤول نشطة</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-1">تتبع كافة طلبات العملاء وتحكم بحالة طلباتهم بكل مرونة.</p>
+                    </div>
+                    <!-- تصفية سريعة والتحكم بالجلسة -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="admin-filter-status" onchange="renderAdminDashboard()" class="p-2 border border-slate-200 rounded-xl bg-white text-sm font-medium focus:outline-none">
+                            <option value="all">كل الحالات</option>
+                            <option value="نشط">نشط (تحت المعالجة)</option>
+                            <option value="منتهي">مكتملة</option>
+                            <option value="ملغي">ملغاة</option>
+                        </select>
+                        <button onclick="resetSystemData()" class="px-3 py-2 border border-red-200 text-red-600 bg-red-50 hover:bg-red-100 rounded-xl text-sm font-semibold transition-colors">
+                            تهيئة البيانات
+                        </button>
+                        <!-- زر تسجيل الخروج -->
+                        <button onclick="handleAdminLogout()" class="px-3 py-2 border border-slate-200 text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+
+                <!-- كروت الإحصائيات الفعالة -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 block mb-1">إجمالي المعاملات</span>
+                            <span id="stat-total-bookings" class="text-2xl font-bold text-slate-900">0</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 block mb-1">تحت المعالجة</span>
+                            <span id="stat-active-bookings" class="text-2xl font-bold text-emerald-600">0</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 block mb-1">الملغية</span>
+                            <span id="stat-cancelled-bookings" class="text-2xl font-bold text-rose-600">0</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 block mb-1">سعي المكتب الإجمالي</span>
+                            <span id="stat-total-revenue" class="text-2xl font-bold text-amber-600">0 ر.س</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- جدول الحجوزات للمسؤولين -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-900 text-lg">سجل المعاملات والطلبات الواردة</h3>
+                        <span class="text-xs bg-slate-100 text-slate-500 font-semibold px-2.5 py-1 rounded-md">نظام إدارة مكتب المهارات</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-4">العميل</th>
+                                    <th class="p-4">الخدمة المطلوبة</th>
+                                    <th class="p-4">تفاصيل الطلب الخاص</th>
+                                    <th class="p-4">الأخصائي المعين</th>
+                                    <th class="p-4">توقيت المراجعة</th>
+                                    <th class="p-4">الحالة</th>
+                                    <th class="p-4 text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-bookings-rows" class="divide-y divide-slate-100">
+                                <!-- سيتم تعبئة الأسطر ديناميكياً -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- لوحة فارغة لجدول الإدارة -->
+                    <div id="admin-empty-state" class="text-center py-12 hidden">
+                        <p class="text-slate-500">لا توجد معاملات تطابق خيار التصفية المختار حالياً.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نظام التنبيهات المخصص (Toast Notification) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 left-5 md:left-auto md:w-96 z-50 flex flex-col gap-2"></div>
+
+    <!-- نافذة منبثقة تفاعلية لعرض تفاصيل التذكرة والحجز المكتمل -->
+    <div id="ticket-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-100 animate-[bounce_0.5s_ease-in-out_1]">
+            <div class="bg-brand-500 p-6 text-center text-white relative">
+                <!-- أيقونة النجاح -->
+                <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold">تم إرسال الطلب بنجاح!</h3>
+                <p class="text-sm text-brand-100 mt-1">تذكرة مراجعة ومتابعة الطلب الخاصة بك</p>
+                <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 w-6 h-6 bg-white rounded-full"></div>
+            </div>
+
+            <!-- معلومات التذكرة -->
+            <div class="p-6 space-y-4 bg-white">
+                <div class="flex justify-between border-b border-dashed border-slate-100 pb-2">
+                    <span class="text-slate-400 text-xs">رقم الطلب والمعاملة:</span>
+                    <span id="ticket-id" class="font-mono font-bold text-slate-800">#---</span>
+                </div>
+                <div class="space-y-2 text-sm text-slate-700">
+                    <p class="flex justify-between"><strong>صاحب الطلب:</strong> <span id="ticket-name">-</span></p>
+                    <p class="flex justify-between"><strong>نوع الخدمة العامة:</strong> <span id="ticket-service">-</span></p>
+                    <!-- حقل مخصص للطلب المكتوب -->
+                    <div id="ticket-custom-wrapper" class="p-2 bg-slate-50 border border-slate-200 rounded-lg space-y-1 my-1 hidden">
+                        <p class="text-xs text-slate-500 font-bold">تفاصيل طلب الخدمة المكتوبة:</p>
+                        <p class="text-xs text-slate-700 font-bold"><span class="text-brand-600">الاسم:</span> <span id="ticket-custom-name">-</span></p>
+                        <p class="text-xs text-slate-600 leading-relaxed"><span class="text-brand-600">التفاصيل:</span> <span id="ticket-custom-desc">-</span></p>
+                    </div>
+                    <p class="flex justify-between"><strong>الأخصائي المتابع:</strong> <span id="ticket-specialist">-</span></p>
+                    <p class="flex justify-between"><strong>تاريخ المراجعة:</strong> <span id="ticket-date">-</span></p>
+                    <p class="flex justify-between"><strong>الوقت المحدد:</strong> <span id="ticket-time">-</span></p>
+                    <p class="flex justify-between"><strong>سعي المكتب المبدئي:</strong> <span id="ticket-price" class="font-bold text-brand-600">-</span></p>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-lg text-xs text-slate-500 text-center leading-relaxed">
+                    سيقوم ممثل من مكتب المهارات بالتواصل معك هاتفياً لتأكيد المتطلبات والمستندات قبل موعد المراجعة.
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeTicketModal(); switchTab('my-appointments-section');" class="flex-1 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-xl text-sm transition-colors text-center">
+                        الذهاب إلى طلباتي
+                    </button>
+                    <button onclick="window.print()" class="px-4 py-2.5 border border-slate-200 hover:bg-slate-50 rounded-xl text-slate-600 text-sm transition-all flex items-center justify-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2" />
+                        </svg>
+                        طباعة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ذيل الصفحة المتوافق -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-slate-400 text-xs">
+        <p>© 2026 جميع الحقوق محفوظة لـ مكتب المهارات للخدمات العامة. ننجز معاملاتكم بدقة واحترافية.</p>
+    </footer>
+
+    <!-- البرمجة التفاعلية للموقع (JavaScript) -->
+    <script>
+        // الخدمات العامة لمكتب المهارات بناءً على طلب العميل
+        const SERVICES = [
+            { 
+                id: 'srv1', 
+                name: 'خدمة الاستفسار عن خدمة رقمية', 
+                duration: '15 دقيقة', 
+                price: '50 ر.س', 
+                desc: 'الاستعلام والبحث وطرح الأسئلة حول أي منصة إلكترونية حكومية (أبشر، قوى، ناجز، بلدي، إلخ).', 
+                icon: '🌐',
+                isCustom: false
+            },
+            { 
+                id: 'srv2', 
+                name: 'خدمة التقديم على خدمة ميدانية', 
+                duration: 'حسب المعاملة', 
+                price: 'يحدد لاحقاً', 
+                desc: 'مراجعة المعاملات الورقية، والتقديم الميداني لدى البلديات، المحاكم، أو الوزارات الحكومية ومتابعتها بالتنسيق مع معقب ميداني مختص.', 
+                icon: '📍',
+                isCustom: false
+            },
+            { 
+                id: 'srv3', 
+                name: 'خدمة طلب خدمة (كتابة إسم وتفاصيل المعاملة)', 
+                duration: 'حسب المعاملة', 
+                price: 'يحدد لاحقاً', 
+                desc: 'تتيح لك كتابة اسم الخدمة الخاصة بك بشكل مخصص، وشرح كافة الملاحظات والتفاصيل وسيقوم الأخصائي بتقدير السعر المبدئي.', 
+                icon: '📝',
+                isCustom: true // ميزة التحديد اليدوي
+            }
+        ];
+
+        const SPECIALISTS = [
+            { id: 'spec1', name: 'أ. خالد الحربي', title: 'خبير المعاملات الرقمية والمنصات', rating: '4.9', avatar: '👨‍💻', services: ['srv1', 'srv3'] },
+            { id: 'spec2', name: 'أ. عبد الرحمن القحطاني', title: 'معقب ميداني ذو خبرة بالدوائر الرسمية', rating: '4.8', avatar: '🏃‍♂️', services: ['srv2', 'srv3'] },
+            { id: 'spec3', name: 'أ. نورة التميمي', title: 'مستشارة تنسيق ومتابعة المعاملات', rating: '4.7', avatar: '👩‍💼', services: ['srv1', 'srv2', 'srv3'] }
+        ];
+
+        // قائمة الساعات القياسية المتاحة يومياً للحجز
+        const TIME_SLOTS = ['09:00 ص', '10:00 ص', '11:00 ص', '01:00 م', '02:00 م', '03:00 م', '04:00 م', '05:00 م', '08:00 م'];
+
+        // متغيرات تتبع حالة الحجز الحالي للمستخدم في المعالج
+        let currentStep = 1;
+        let bookingState = {
+            service: null,
+            specialist: null,
+            date: '',
+            time: '',
+            name: '',
+            phone: '',
+            email: '',
+            notes: '',
+            customName: '',
+            customDetails: ''
+        };
+
+        // مصفوفة الحجوزات العامة المخزنة
+        let bookings = [];
+
+        // متغير للتحقق مما إذا كان مسؤول الإدارة مسجل الدخول أم لا
+        let isAdminLoggedIn = false;
+
+        // عند تحميل الصفحة لأول مرة، نستعيد البيانات من التخزين المحلي
+        window.onload = function() {
+            // تهيئة التاريخ الأدنى المتاح للحجز (تاريخ اليوم) في مدخل التاريخ
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('appointment-date').min = today;
+
+            // استعادة حالة تسجيل دخول المسؤول في الجلسة الحالية
+            const authState = sessionStorage.getItem('skills_admin_logged_in');
+            if (authState === 'true') {
+                isAdminLoggedIn = true;
+            }
+
+            // استعادة الحجوزات السابقة إن وجدت
+            const storedBookings = localStorage.getItem('skills_services_bookings');
+            if (storedBookings) {
+                bookings = JSON.parse(storedBookings);
+            } else {
+                // وضع بيانات افتراضية لخدمات مكتب المهارات
+                bookings = [
+                    {
+                        id: 'B-249581',
+                        service: SERVICES[0],
+                        specialist: SPECIALISTS[0],
+                        date: today,
+                        time: '10:00 ص',
+                        name: 'عبدالرحمن الدوسري',
+                        phone: '0551234567',
+                        email: 'abdulrahman@example.com',
+                        notes: 'أريد الاستفسار عن متطلبات رخصة بلدي الفورية.',
+                        customName: '',
+                        customDetails: '',
+                        status: 'نشط',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 'B-739124',
+                        service: SERVICES[2],
+                        specialist: SPECIALISTS[1],
+                        date: today,
+                        time: '02:00 م',
+                        name: 'هيفاء السديري',
+                        phone: '0509876543',
+                        email: 'haifa@example.com',
+                        notes: '',
+                        customName: 'تحديث صك ورثة وتجزئة أرض زراعية',
+                        customDetails: 'الصك ورقي قديم صادر من كتابة عدل الرياض ويرجى تحويله إلى صك إلكتروني ومخاطبة أمانة المنطقة لتجزئة العقار.',
+                        status: 'نشط',
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('skills_services_bookings', JSON.stringify(bookings));
+            }
+
+            renderServices();
+            renderSpecialists();
+            updateStepView();
+            renderMyAppointments();
+            updateAdminAuthView();
+        };
+
+        // عرض قائمة الخدمات في المعالج
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = '';
+            SERVICES.forEach(service => {
+                const isSelected = bookingState.service?.id === service.id;
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                    isSelected 
+                    ? 'border-brand-500 bg-brand-50/50 ring-2 ring-brand-500 shadow-md shadow-brand-500/5' 
+                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`;
+                card.onclick = () => selectService(service);
+                card.innerHTML = `
+                    <div class="flex items-start gap-4">
+                        <div class="text-3xl p-3 bg-slate-100 rounded-xl flex-shrink-0">${service.icon}</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">${service.name}</h4>
+                            <p class="text-slate-500 text-sm mt-1 leading-relaxed">${service.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center mt-5 pt-3 border-t border-slate-100">
+                        <span class="text-xs text-slate-400 flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            الوقت المتوقع لإتمام الإجراء: ${service.duration}
+                        </span>
+                        <span class="text-sm font-bold text-brand-600">رسوم السعي: ${service.price}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // اختيار خدمة والانتقال ديناميكياً
+        function selectService(service) {
+            bookingState.service = service;
+            // تصفية وحفظ الأخصائي ليتوافق مع الخدمة تلقائياً أو إعادة تعيينه
+            bookingState.specialist = null; 
+            renderServices();
+            renderSpecialists();
+            showToast(`تم اختيار: ${service.name}`, 'info');
+        }
+
+        // عرض الأخصائيين المتاحين وتصفيتهم بناء على الخدمة المحددة
+        function renderSpecialists() {
+            const grid = document.getElementById('specialists-grid');
+            grid.innerHTML = '';
+            
+            // فلترة المختصين الذين يدعمون الخدمة المحددة
+            const filteredSpecialists = SPECIALISTS.filter(spec => {
+                if (!bookingState.service) return true; // عرض الكل إن لم يختر خدمة بعد
+                return spec.services.includes(bookingState.service.id);
+            });
+
+            if (filteredSpecialists.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-4 text-sm">عذراً، لا يوجد مختص متاح حالياً لهذه الخدمة.</p>`;
+                return;
+            }
+
+            filteredSpecialists.forEach(spec => {
+                const isSelected = bookingState.specialist?.id === spec.id;
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+                    isSelected 
+                    ? 'border-brand-500 bg-brand-50/50 ring-2 ring-brand-500' 
+                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`;
+                card.onclick = () => selectSpecialist(spec);
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-2xl shadow-sm">${spec.avatar}</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900">${spec.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${spec.title}</p>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <span class="inline-flex items-center gap-0.5 bg-amber-50 text-amber-600 font-bold px-2 py-1 rounded-lg text-xs">
+                            ★ ${spec.rating}
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // اختيار الأخصائي
+        function selectSpecialist(spec) {
+            bookingState.specialist = spec;
+            renderSpecialists();
+            showToast(`تم اختيار الأخصائي المعقب: ${spec.name}`, 'info');
+        }
+
+        // توليد أوقات الحجز لليوم المختار بطريقة تفاعلية مع حجب الأوقات المحجوزة مسبقاً
+        function generateTimeSlots() {
+            const dateInput = document.getElementById('appointment-date').value;
+            const slotsGrid = document.getElementById('time-slots-grid');
+            const alertBox = document.getElementById('no-slots-alert');
+            
+            if (!dateInput) {
+                slotsGrid.classList.add('hidden');
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            slotsGrid.classList.remove('hidden');
+            alertBox.classList.add('hidden');
+            slotsGrid.innerHTML = '';
+
+            // معرفة الأوقات المحجوزة مسبقاً لنفس التاريخ ونفس الأخصائي لمنع التعارض
+            const reservedTimes = bookings
+                .filter(b => b.date === dateInput && b.specialist?.id === bookingState.specialist?.id && b.status === 'نشط')
+                .map(b => b.time);
+
+            TIME_SLOTS.forEach(time => {
+                const isBooked = reservedTimes.includes(time);
+                const isSelected = bookingState.time === time;
+                const button = document.createElement('button');
+                
+                button.disabled = isBooked;
+                if (isBooked) {
+                    button.className = "p-3 rounded-xl border border-slate-100 bg-slate-100 text-slate-400 line-through text-xs font-semibold cursor-not-allowed";
+                } else if (isSelected) {
+                    button.className = "p-3 rounded-xl border border-brand-500 bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/20";
+                } else {
+                    button.className = "p-3 rounded-xl border border-slate-200 text-slate-600 hover:border-brand-500 hover:bg-brand-50 transition-all text-xs font-semibold";
+                }
+                
+                button.textContent = time;
+                button.onclick = () => {
+                    bookingState.time = time;
+                    bookingState.date = dateInput;
+                    generateTimeSlots();
+                };
+                
+                slotsGrid.appendChild(button);
+            });
+        }
+
+        // التنقل بين خطوات معالج الحجز
+        function navigateStep(direction) {
+            // التحقق من المدخلات قبل التقدم
+            if (direction === 1) {
+                if (currentStep === 1 && !bookingState.service) {
+                    showToast('يرجى اختيار نوع الخدمة للمتابعة.', 'warning');
+                    return;
+                }
+                if (currentStep === 2 && !bookingState.specialist) {
+                    showToast('يرجى اختيار أخصائي المتابعة للمتابعة.', 'warning');
+                    return;
+                }
+                if (currentStep === 3 && (!bookingState.date || !bookingState.time)) {
+                    showToast('يرجى تحديد تاريخ ووقت مناسبين للمراجعة.', 'warning');
+                    return;
+                }
+            }
+
+            currentStep += direction;
+            if (currentStep < 1) currentStep = 1;
+            if (currentStep > 4) currentStep = 4;
+
+            updateStepView();
+        }
+
+        // تحديث مظهر الواجهة بناءً على رقم الخطوة النشطة والخدمات المحددة
+        function updateStepView() {
+            // إخفاء وعرض نماذج الخطوات
+            for (let i = 1; i <= 4; i++) {
+                const content = document.getElementById(`step-${i}-content`);
+                if (i === currentStep) {
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.add('hidden');
+                }
+            }
+
+            // إظهار أو إخفاء حقول الخدمة المخصصة الإضافية فقط في الخطوة 4 وإذا كانت الخدمة srv3
+            const customFieldsContainer = document.getElementById('custom-service-fields');
+            const generalNotesContainer = document.getElementById('general-notes-container');
+            
+            if (currentStep === 4 && bookingState.service?.id === 'srv3') {
+                customFieldsContainer.classList.remove('hidden');
+                generalNotesContainer.classList.add('hidden'); // إخفاء الملاحظات العادية واستبدالها بحقل الملاحظات التفصيلي للخدمة المخصصة
+                // تفعيل حتمية التعبئة للحقول المخصصة
+                document.getElementById('custom-service-name').required = true;
+                document.getElementById('custom-service-details').required = true;
+            } else {
+                customFieldsContainer.classList.add('hidden');
+                generalNotesContainer.classList.remove('hidden');
+                document.getElementById('custom-service-name').required = false;
+                document.getElementById('custom-service-details').required = false;
+            }
+
+            // تحديث شريط خطوات المعالج بالألوان
+            const indicators = document.querySelectorAll('.step-indicator');
+            indicators.forEach(ind => {
+                const stepNum = parseInt(ind.getAttribute('data-step'));
+                const iconDiv = ind.querySelector('div');
+                const labelSpan = ind.querySelector('span');
+
+                if (stepNum < currentStep) {
+                    iconDiv.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold bg-emerald-500 text-white ring-4 ring-emerald-50 transition-all duration-300";
+                    iconDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+                    labelSpan.className = "text-xs font-semibold text-emerald-600";
+                } else if (stepNum === currentStep) {
+                    iconDiv.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold bg-brand-500 text-white ring-4 ring-brand-100 transition-all duration-300";
+                    iconDiv.textContent = stepNum;
+                    labelSpan.className = "text-xs font-semibold text-slate-800";
+                } else {
+                    iconDiv.className = "w-10 h-10 rounded-full flex items-center justify-center font-bold bg-slate-200 text-slate-500 transition-all duration-300";
+                    iconDiv.textContent = stepNum;
+                    labelSpan.className = "text-xs font-semibold text-slate-400";
+                }
+            });
+
+            // حساب نسبة تقدم خط الخلفية
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = `${((currentStep - 1) / 3) * 100}%`;
+
+            // التحكم بالأزرار (السابق والتالي وإنهاء الحجز)
+            const prevBtn = document.getElementById('prev-step-btn');
+            const nextBtn = document.getElementById('next-step-btn');
+            const submitBtn = document.getElementById('submit-booking-btn');
+
+            if (currentStep === 1) {
+                prevBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+            }
+
+            if (currentStep === 4) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                // تحديث الملخص في الخطوة الأخيرة
+                document.getElementById('summary-service').textContent = bookingState.service?.name;
+                document.getElementById('summary-specialist').textContent = bookingState.specialist?.name;
+                document.getElementById('summary-time').textContent = `${bookingState.date} - الساعة ${bookingState.time}`;
+                document.getElementById('summary-price').textContent = bookingState.service?.price;
+
+                const customWrapper = document.getElementById('summary-custom-service-wrapper');
+                if (bookingState.service?.id === 'srv3') {
+                    customWrapper.classList.remove('hidden');
+                    // سنقوم بتعبئة الاسم ديناميكياً من المدخل
+                    const typedName = document.getElementById('custom-service-name').value || 'لم يكتب بعد';
+                    document.getElementById('summary-custom-service-title').textContent = typedName;
+                } else {
+                    customWrapper.classList.add('hidden');
+                }
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // إتمام وإرسال الحجز النهائي
+        function submitBooking() {
+            // استخراج بيانات الحجز الأساسية
+            const name = document.getElementById('user-name').value.trim();
+            const phone = document.getElementById('user-phone').value.trim();
+            const email = document.getElementById('user-email').value.trim();
+            const notes = document.getElementById('booking-notes').value.trim();
+
+            // استخراج الحقول المخصصة لطلب الخدمة الخاصة
+            const customName = document.getElementById('custom-service-name').value.trim();
+            const customDetails = document.getElementById('custom-service-details').value.trim();
+
+            if (!name || !phone || !email) {
+                showToast('يرجى ملء جميع الحقول الشخصية المطلوبة.', 'warning');
+                return;
+            }
+
+            if (bookingState.service?.id === 'srv3' && (!customName || !customDetails)) {
+                showToast('يرجى كتابة اسم وتفاصيل الخدمة المخصصة المطلوبة.', 'warning');
+                return;
+            }
+
+            const ticketId = 'B-' + Math.floor(100000 + Math.random() * 900000);
+
+            const newBooking = {
+                id: ticketId,
+                service: bookingState.service,
+                specialist: bookingState.specialist,
+                date: bookingState.date,
+                time: bookingState.time,
+                name: name,
+                phone: phone,
+                email: email,
+                notes: bookingState.service?.id === 'srv3' ? '' : notes,
+                customName: bookingState.service?.id === 'srv3' ? customName : '',
+                customDetails: bookingState.service?.id === 'srv3' ? customDetails : '',
+                status: 'نشط',
+                createdAt: new Date().toISOString()
+            };
+
+            // إدراج الحجز وحفظه في المتصفح محلياً
+            bookings.unshift(newBooking);
+            localStorage.setItem('skills_services_bookings', JSON.stringify(bookings));
+
+            // تحديث بيانات التذكرة في المنبثقة للعميل
+            document.getElementById('ticket-id').textContent = newBooking.id;
+            document.getElementById('ticket-name').textContent = newBooking.name;
+            document.getElementById('ticket-service').textContent = newBooking.service.name;
+            document.getElementById('ticket-specialist').textContent = newBooking.specialist.name;
+            document.getElementById('ticket-date').textContent = newBooking.date;
+            document.getElementById('ticket-time').textContent = newBooking.time;
+            document.getElementById('ticket-price').textContent = newBooking.service.price;
+
+            // إظهار التفاصيل المخصصة إذا كان الطلب خدمة مخصصة
+            const ticketCustomWrapper = document.getElementById('ticket-custom-wrapper');
+            if (newBooking.service.id === 'srv3') {
+                ticketCustomWrapper.classList.remove('hidden');
+                document.getElementById('ticket-custom-name').textContent = newBooking.customName;
+                document.getElementById('ticket-custom-desc').textContent = newBooking.customDetails;
+            } else {
+                ticketCustomWrapper.classList.add('hidden');
+            }
+
+            // عرض نافذة التذكرة الناجحة
+            document.getElementById('ticket-modal').classList.remove('hidden');
+
+            // تصفير حالة النموذج وحالة الحجز بالمعالج
+            resetBookingForm();
+            renderMyAppointments();
+            if (isAdminLoggedIn) {
+                renderAdminDashboard();
+            }
+        }
+
+        // إعادة ضبط النموذج للمرة القادمة
+        function resetBookingForm() {
+            currentStep = 1;
+            bookingState = { 
+                service: null, 
+                specialist: null, 
+                date: '', 
+                time: '', 
+                name: '', 
+                phone: '', 
+                email: '', 
+                notes: '', 
+                customName: '', 
+                customDetails: '' 
+            };
+            document.getElementById('booking-form').reset();
+            document.getElementById('appointment-date').value = '';
+            document.getElementById('custom-service-name').value = '';
+            document.getElementById('custom-service-details').value = '';
+            
+            renderServices();
+            renderSpecialists();
+            generateTimeSlots();
+            updateStepView();
+        }
+
+        // إغلاق منبثقة التذكرة
+        function closeTicketModal() {
+            document.getElementById('ticket-modal').classList.add('hidden');
+        }
+
+        // استعراض حجوزات العميل وعرضها
+        function renderMyAppointments() {
+            const listContainer = document.getElementById('appointments-list');
+            const emptyState = document.getElementById('empty-state');
+            const countBadge = document.getElementById('user-booking-count');
+
+            listContainer.innerHTML = '';
+            
+            if (bookings.length === 0) {
+                emptyState.classList.remove('hidden');
+                countBadge.textContent = "لا يوجد طلبات نشطة";
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            let activeCount = 0;
+
+            bookings.forEach(booking => {
+                if (booking.status === 'نشط') activeCount++;
+
+                const card = document.createElement('div');
+                
+                let statusBadge = '';
+                if (booking.status === 'نشط') {
+                    statusBadge = '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">نشط وتحت المعالجة</span>';
+                } else if (booking.status === 'منتهي') {
+                    statusBadge = '<span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-full">مكتملة</span>';
+                } else {
+                    statusBadge = '<span class="bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-1 rounded-full">ملغاة</span>';
+                }
+
+                // عرض الحقول المخصصة في حال وجودها
+                const customSectionHtml = booking.service.id === 'srv3' ? `
+                    <div class="p-3 bg-amber-50/50 border border-amber-100 rounded-xl space-y-1">
+                        <div class="text-xs font-bold text-amber-800">بيانات المعاملة المكتوبة:</div>
+                        <div class="text-xs text-slate-800 font-bold"><span class="text-slate-500">اسم الخدمة:</span> ${booking.customName}</div>
+                        <div class="text-xs text-slate-600 leading-relaxed"><span class="text-slate-500">التفاصيل:</span> ${booking.customDetails}</div>
+                    </div>
+                ` : '';
+
+                card.className = "bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start border-b border-slate-100 pb-3 mb-3">
+                            <div>
+                                <span class="text-xs text-slate-400 font-mono block">${booking.id}</span>
+                                <h4 class="font-bold text-slate-800 text-base mt-1">${booking.service.name}</h4>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="space-y-2.5 text-sm text-slate-600 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-400 min-w-[90px] block">الأخصائي:</span>
+                                <span class="font-semibold text-slate-800">${booking.specialist?.name || '-'}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-400 min-w-[90px] block">موعد المراجعة:</span>
+                                <span class="font-semibold text-slate-800">${booking.date} في ${booking.time}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-400 min-w-[90px] block">رسوم السعي:</span>
+                                <span class="font-bold text-brand-600">${booking.service.price}</span>
+                            </div>
+                            ${booking.notes ? `
+                            <div class="flex items-start gap-2 text-xs bg-slate-50 p-2 rounded-lg">
+                                <span class="text-slate-400">ملاحظاتك:</span>
+                                <span class="text-slate-600">${booking.notes}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        ${customSectionHtml}
+                    </div>
+
+                    ${booking.status === 'نشط' ? `
+                    <div class="flex gap-2 pt-3 border-t border-slate-100 mt-3">
+                        <button onclick="cancelAppointment('${booking.id}')" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold rounded-xl text-xs transition-colors">
+                            إلغاء المعاملة / الموعد
+                        </button>
+                    </div>
+                    ` : ''}
+                `;
+                listContainer.appendChild(card);
+            });
+
+            countBadge.textContent = `${activeCount} معاملة نشطة`;
+        }
+
+        // إلغاء حجز قائم
+        function cancelAppointment(id) {
+            const target = bookings.find(b => b.id === id);
+            if (!target) return;
+
+            if (confirm(`هل أنت متأكد من رغبتك في إلغاء الطلب للخدمة "${target.service.name}"؟`)) {
+                target.status = 'ملغي';
+                localStorage.setItem('skills_services_bookings', JSON.stringify(bookings));
+                showToast('تم إلغاء الطلب بنجاح.', 'success');
+                renderMyAppointments();
+                if (isAdminLoggedIn) {
+                    renderAdminDashboard();
+                }
+            }
+        }
+
+        // ================= نظام تسجيل دخول لوحة الإدارة والأمان =================
+
+        // تفعيل أو تعطيل مظهر لوحة الإدارة بناء على حالة التسجيل
+        function updateAdminAuthView() {
+            const loginView = document.getElementById('admin-login-view');
+            const dashboardView = document.getElementById('admin-dashboard-view');
+
+            if (isAdminLoggedIn) {
+                loginView.classList.add('hidden');
+                dashboardView.classList.remove('hidden');
+                renderAdminDashboard();
+            } else {
+                loginView.classList.remove('hidden');
+                dashboardView.classList.add('hidden');
+                // تصفير مدخلات تسجيل الدخول
+                document.getElementById('admin-username').value = '';
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        // معالجة الضغط على زر تسجيل الدخول للإدارة
+        function handleAdminLogin() {
+            const userInp = document.getElementById('admin-username').value.trim();
+            const passInp = document.getElementById('admin-password').value.trim();
+
+            // التحقق من اسم المستخدم وكلمة المرور المشروطة
+            if (userInp === 'admin' && passInp === 'skills2026') {
+                isAdminLoggedIn = true;
+                sessionStorage.setItem('skills_admin_logged_in', 'true');
+                updateAdminAuthView();
+                showToast('تم تسجيل الدخول بنجاح! مرحباً بك في النظام الإداري.', 'success');
+            } else {
+                showToast('خطأ: اسم المستخدم أو كلمة المرور غير صحيحة!', 'warning');
+            }
+        }
+
+        // معالجة تسجيل الخروج الآمن
+        function handleAdminLogout() {
+            isAdminLoggedIn = false;
+            sessionStorage.removeItem('skills_admin_logged_in');
+            updateAdminAuthView();
+            showToast('تم تسجيل الخروج وقفل اللوحة الإدارية بأمان.', 'info');
+        }
+
+        // بناء لوحة تحكم المسؤولين وحساب الإحصائيات الفورية
+        function renderAdminDashboard() {
+            if (!isAdminLoggedIn) return; // حماية إضافية لمنع تحديث البيانات قبل تسجيل الدخول
+
+            const rowsContainer = document.getElementById('admin-bookings-rows');
+            const filter = document.getElementById('admin-filter-status').value;
+            const emptyLabel = document.getElementById('admin-empty-state');
+
+            rowsContainer.innerHTML = '';
+
+            let total = bookings.length;
+            let active = 0;
+            let cancelled = 0;
+            let revenue = 0;
+
+            // فلترة الحجوزات بناء على القائمة المحددة
+            let filtered = bookings;
+            if (filter !== 'all') {
+                filtered = bookings.filter(b => b.status === filter);
+            }
+
+            bookings.forEach(b => {
+                if (b.status === 'نشط') {
+                    active++;
+                    // استخلاص القيمة الرقمية للسعر لإظهار الأرباح (نعتبر أي خدمة يحدد سعرها لاحقاً بقيمة 150 ر.س تقديرياً للإحصاء فقط)
+                    const priceRaw = b.service.price.includes('لاحقاً') ? '150' : b.service.price;
+                    const priceNum = parseInt(priceRaw.replace(/[^\d]/g, '')) || 0;
+                    revenue += priceNum;
+                } else if (b.status === 'ملغي') {
+                    cancelled++;
+                }
+            });
+
+            // تحديث كروت الإحصائيات لمكتب المهارات
+            document.getElementById('stat-total-bookings').textContent = total;
+            document.getElementById('stat-active-bookings').textContent = active;
+            document.getElementById('stat-cancelled-bookings').textContent = cancelled;
+            document.getElementById('stat-total-revenue').textContent = revenue + ' ر.س';
+
+            if (filtered.length === 0) {
+                emptyLabel.classList.remove('hidden');
+                return;
+            }
+            emptyLabel.classList.add('hidden');
+
+            filtered.forEach(b => {
+                let statusSpan = '';
+                if (b.status === 'نشط') {
+                    statusSpan = `<span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-semibold">تحت المعالجة</span>`;
+                } else if (b.status === 'منتهي') {
+                    statusSpan = `<span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full text-xs font-semibold">مكتملة</span>`;
+                } else {
+                    statusSpan = `<span class="bg-red-50 text-red-600 px-2.5 py-1 rounded-full text-xs font-semibold">ملغاة</span>`;
+                }
+
+                // صياغة حقل تفاصيل الخدمة المخصصة للجدول الإداري
+                let customDetailsTd = `<span class="text-xs text-slate-400">لا يوجد (خدمة قياسية)</span>`;
+                if (b.service.id === 'srv3') {
+                    customDetailsTd = `
+                        <div class="max-w-[200px] whitespace-normal">
+                            <div class="text-xs font-bold text-slate-900">${b.customName}</div>
+                            <div class="text-[11px] text-slate-500 mt-1 leading-relaxed">${b.customDetails}</div>
+                        </div>
+                    `;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4">
+                        <div class="font-bold text-slate-800 text-sm">${b.name}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">${b.phone} | ${b.email}</div>
+                    </td>
+                    <td class="p-4 font-medium text-slate-700 max-w-[150px] whitespace-normal">${b.service.name}</td>
+                    <td class="p-4">${customDetailsTd}</td>
+                    <td class="p-4 text-slate-500 text-xs">${b.specialist?.name || '-'}</td>
+                    <td class="p-4">
+                        <div class="font-semibold text-slate-700 text-xs">${b.date}</div>
+                        <div class="text-xs text-brand-600 font-bold mt-0.5">${b.time}</div>
+                    </td>
+                    <td class="p-4">${statusSpan}</td>
+                    <td class="p-4 text-center">
+                        <div class="flex gap-1.5 justify-center">
+                            ${b.status === 'نشط' ? `
+                                <button onclick="changeStatus('${b.id}', 'منتهي')" class="px-2 py-1 text-xs font-semibold bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition-colors">إكمال</button>
+                                <button onclick="changeStatus('${b.id}', 'ملغي')" class="px-2 py-1 text-xs font-semibold bg-red-50 text-red-600 rounded hover:bg-red-100 transition-colors">إلغاء</button>
+                            ` : `
+                                <span class="text-xs text-slate-300">-</span>
+                            `}
+                        </div>
+                    </td>
+                `;
+                rowsContainer.appendChild(tr);
+            });
+        }
+
+        // تغيير حالة الحجز من لوحة التحكم
+        function changeStatus(id, nextStatus) {
+            if (!isAdminLoggedIn) return;
+
+            const target = bookings.find(b => b.id === id);
+            if (target) {
+                target.status = nextStatus;
+                localStorage.setItem('skills_services_bookings', JSON.stringify(bookings));
+                showToast(`تم تغيير حالة الطلب بنجاح إلى: ${nextStatus === 'منتهي' ? 'مكتمل' : 'ملغي'}`, 'success');
+                renderAdminDashboard();
+                renderMyAppointments();
+            }
+        }
+
+        // إعادة تهيئة وحذف البيانات الافتراضية
+        function resetSystemData() {
+            if (!isAdminLoggedIn) return;
+
+            if (confirm('هل أنت متأكد من رغبتك في مسح كافة بيانات معاملات مكتب المهارات واستعادة التهيئة الأساسية؟')) {
+                localStorage.removeItem('skills_services_bookings');
+                location.reload();
+            }
+        }
+
+        // تبديل التبويبات والصفحات بسلاسة
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+
+            document.getElementById(tabId).classList.remove('hidden');
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900";
+            });
+
+            let btnId = '';
+            if (tabId === 'booking-section') btnId = 'nav-booking';
+            else if (tabId === 'my-appointments-section') btnId = 'nav-my-appointments';
+            else if (tabId === 'admin-section') btnId = 'nav-admin';
+
+            const activeBtn = document.getElementById(btnId);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-brand-600 shadow-sm";
+            }
+
+            // تحديث حالة العرض لنموذج تسجيل الدخول / لوحة الإدارة إذا انتقلنا لتبويب الإدارة
+            if (tabId === 'admin-section') {
+                updateAdminAuthView();
+            }
+        }
+
+        // فتح وإغلاق قائمة الجوال بالتوافق مع الشاشات الصغيرة
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // نظام التنبيهات المخصص (Toast)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-800 text-white';
+            let iconSvg = '';
+
+            if (type === 'success') {
+                bgClass = 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/10';
+                iconSvg = `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>`;
+            } else if (type === 'warning') {
+                bgClass = 'bg-amber-500 text-white shadow-lg shadow-amber-500/10';
+                iconSvg = `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+            } else {
+                bgClass = 'bg-brand-500 text-white shadow-lg shadow-brand-500/10';
+                iconSvg = `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+            }
+
+            toast.className = `${bgClass} flex items-center gap-3 p-4 rounded-xl text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 shadow-lg`;
+            toast.innerHTML = `
+                <div>${iconSvg}</div>
+                <div class="flex-1">${message}</div>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
